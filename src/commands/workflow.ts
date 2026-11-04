@@ -17,11 +17,12 @@ ${bold("Working on something")}
 ${bold("Reviewing a pull request")}
   ${cmd("ny r")}            pick from the pull requests waiting for your review; it
                   opens in its own IDE window with its changes as uncommitted
-                  changes, and you can run its tests there. Your own folder
-                  stays as it is. ${dim("ny r --branches picks any branch instead")}
+                  changes, and your terminal moves along, so you can run its
+                  tests right away. ${dim("ny r --branches picks any branch instead")}
                   ${dim("Commit window: the changed files. Editor gutter: the changed lines.")}
                   ${dim("Tip: make a changelist \"Reviewed\" and move files there (F6) as you go")}
-  ${cmd("ny r")}            next review, or the same one again for its new commits
+  ${cmd("ny back")}         back to your own project; the review stays open
+  ${cmd("ny r")}            next review, or pick the one marked open to return to it
   ${cmd("ny r --done")}     remove the review folder when you're done for a while
 
 ${bold("After pull requests are merged")}

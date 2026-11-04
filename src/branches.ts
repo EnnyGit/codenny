@@ -1,6 +1,7 @@
 // The branch list behind ny branch and ny review: yours and the server's in
 // one list, newest first, with where each one stands.
 import { pick } from "./pick.js";
+import type { OpenReview } from "./reviewFolder.js";
 import { git, gitLoud, printable, requireRepo } from "./run.js";
 
 export interface Branch {
@@ -65,7 +66,7 @@ export function formatBranches(branches: Branch[]): string[] {
 }
 
 // Fetches, shows the branch list in fzf and returns the picked branch name.
-export function pickBranch(query?: string): string | undefined {
+export function pickBranch(query?: string, open?: OpenReview): string | undefined {
   requireRepo();
   gitLoud(["fetch", "--prune", "--quiet"]);
   const current = git(["branch", "--show-current"]);
@@ -79,7 +80,7 @@ export function pickBranch(query?: string): string | undefined {
   return pick(formatBranches(parseBranches(output)), {
     prompt: "branch",
     query,
-    header: `on ${current || "(no branch)"}  ·  Enter pick  ·  Esc cancel`,
+    header: `${open ? `in review folder: ${open.label}` : `on ${current || "(no branch)"}`}  ·  Enter pick  ·  Esc cancel`,
     preview:
       "git log --oneline --graph --color=always -20 {1} -- 2>/dev/null || git log --oneline --graph --color=always -20 origin/{1} --",
   });

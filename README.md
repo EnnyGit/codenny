@@ -7,6 +7,7 @@ Works on macOS (zsh) and Windows (Git Bash).
 ny               list all commands and scripts
 ny branch   (b)  switch branch, and see where each one stands
 ny review   (r)  review a pull request in its own folder and IDE window
+ny back          go from the review folder back to your own project
 ny project  (p)  go to one of your projects, and open it in the IDE if you want
 ny clean    (c)  delete local branches that are merged and gone from the server
 ny workflow (w)  how the commands fit into a normal day

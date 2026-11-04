@@ -3,6 +3,7 @@
 import { bitbucketReviews, parseBitbucketRemote, type BitbucketRepo } from "./bitbucket.js";
 import { githubReviews } from "./github.js";
 import { pick } from "./pick.js";
+import type { OpenReview } from "./reviewFolder.js";
 import { git, gitLoud, gitOk, requireRepo } from "./run.js";
 
 export interface PullRequest {
@@ -36,19 +37,21 @@ export function originHost(): Host | undefined {
 
 const paint = (code: string, s: string) => `\x1b[${code}m${s}\x1b[0m`;
 
-export function formatPullRequests(prs: PullRequest[]): string[] {
+// openKey marks the pull request that's open in the review folder.
+export function formatPullRequests(prs: PullRequest[], openKey?: string): string[] {
+  const status = (p: PullRequest) => (`#${p.id}` === openKey ? `${p.status} · open` : p.status);
   const width = (f: (p: PullRequest) => string) => Math.max(0, ...prs.map((p) => f(p).length));
   const short = (s: string) => (s.length > 60 ? s.slice(0, 57) + "..." : s);
   const [w1, w2, w3, w4] = [
     width((p) => `#${p.id}`),
-    width((p) => p.status),
+    width(status),
     width((p) => short(p.title)),
     width((p) => p.author),
   ];
   return prs.map((p) =>
     [
       `#${p.id}`.padEnd(w1),
-      paint(p.todo ? "33" : "32", p.status.padEnd(w2)),
+      paint(p.todo ? "33" : "32", status(p).padEnd(w2)),
       short(p.title).padEnd(w3),
       p.author.padEnd(w4),
       paint("2", `${p.source} → ${p.target}`),
@@ -58,16 +61,16 @@ export function formatPullRequests(prs: PullRequest[]): string[] {
 
 // Fetches, lists the pull requests waiting for you and returns the picked one.
 // Undefined when cancelled; null when there are none.
-export async function pickPullRequest(host: Host, query?: string): Promise<PullRequest | undefined | null> {
+export async function pickPullRequest(host: Host, query?: string, open?: OpenReview): Promise<PullRequest | undefined | null> {
   requireRepo();
   gitLoud(["fetch", "--prune", "--quiet"]);
   const prs = host.kind === "github" ? githubReviews() : await bitbucketReviews(host);
   if (prs.length === 0) return null;
   const sorted = [...prs.filter((p) => p.todo), ...prs.filter((p) => !p.todo)];
-  const picked = pick(formatPullRequests(sorted), {
+  const picked = pick(formatPullRequests(sorted, open?.key), {
     prompt: "review",
     query,
-    header: "waiting for your review  ·  Enter pick  ·  Esc cancel",
+    header: `${open ? `in review folder: ${open.label}` : "waiting for your review"}  ·  Enter pick  ·  Esc cancel`,
   });
   return picked ? sorted.find((p) => `#${p.id}` === picked) : undefined;
 }

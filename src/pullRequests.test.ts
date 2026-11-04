@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseBitbucketRemote, toPullRequests as fromBitbucket, type BbPullRequest } from "./bitbucket.js";
 import { toPullRequests as fromGithub, type GhPullRequest } from "./github.js";
-import { hostOf } from "./pullRequests.js";
+import { formatPullRequests, hostOf } from "./pullRequests.js";
 
 test("recognizes Bitbucket Data Center and GitHub remotes", () => {
   assert.deepEqual(parseBitbucketRemote("https://enny@git.company.nl/scm/SHOP/web-app.git"), {
@@ -90,4 +90,10 @@ test("server text can't send escape codes to the terminal", () => {
   assert.equal(fromBitbucket([evil], repo, "enny")[0]?.title, "Fix]0;owned totals é → ✓");
   assert.equal(parseBitbucketRemote("https://host/scm/A/b.git\nprotocol=https\nhost=evil"), undefined);
   assert.equal(parseBitbucketRemote("https://ho st/scm/A/b.git"), undefined);
+});
+
+test("the pull request open in the review folder is marked", () => {
+  const prs = fromGithub([{ number: 5, title: "x", author: { login: "sam" }, headRefName: "a", baseRefName: "main", isCrossRepository: false }], []);
+  assert.match(formatPullRequests(prs, "#5")[0]!, /to do · open/);
+  assert.doesNotMatch(formatPullRequests(prs, "#6")[0]!, /open/);
 });

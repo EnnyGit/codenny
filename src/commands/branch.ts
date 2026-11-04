@@ -1,6 +1,7 @@
 import { pickBranch } from "../branches.js";
 import type { Command } from "../command.js";
-import { gitLoud } from "../run.js";
+import { inReviewFolder } from "../reviewFolder.js";
+import { Fail, gitLoud } from "../run.js";
 
 export const branch: Command = {
   name: "branch",
@@ -17,7 +18,10 @@ switches, Esc cancels. A remote-only branch gets a local copy that tracks it.
   local only never pushed
   remote     only on the server, you don't have it yet
   gone       deleted on the server (usually merged); listed last, ny clean tidies them`,
-  run(args) {
+  run(args, config) {
+    if (inReviewFolder(config)) {
+      throw new Fail("This is the review folder, which stays on the pull request. ny back goes to your own project.");
+    }
     const picked = pickBranch(args[0]);
     if (picked) gitLoud(["switch", picked]);
   },

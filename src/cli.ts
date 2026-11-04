@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { back } from "./commands/back.js";
 import { branch } from "./commands/branch.js";
 import { clean } from "./commands/clean.js";
 import { project } from "./commands/project.js";
@@ -10,7 +11,7 @@ import { loadConfig, type Config } from "./config.js";
 import { Fail } from "./run.js";
 import { findScripts, runScript } from "./scripts.js";
 
-const commands: Command[] = [branch, review, project, clean, workflow, configCommand, init];
+const commands: Command[] = [branch, review, back, project, clean, workflow, configCommand, init];
 
 function printHelp(config: Config): void {
   const dim = (s: string) => `\x1b[2m${s}\x1b[0m`;
