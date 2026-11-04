@@ -3,7 +3,7 @@
 CLI (`codenny`, used through the `ny` shell function). TypeScript,
 no runtime dependencies, Node 20+. Must work on macOS (zsh) and Windows Git
 Bash: no Mac-only paths or tools, run `.sh` scripts through `bash`, and keep
-the `ny` function in `src/shell.ts` valid in both zsh and bash.
+the `ny` function in `ny.sh` valid in both zsh and bash.
 
 - New command: a file in `src/commands/` exporting a `Command`, added to the
   list in `src/cli.ts`. `help` text in the same style as the others.

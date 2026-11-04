@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import type { Command } from "../command.js";
 import { ensureConfig } from "../config.js";
-import { shellFunction } from "../shell.js";
+import { loadLine } from "../shell.js";
 
 export const config: Command = {
   name: "config",
@@ -27,14 +27,15 @@ On Windows, paths like /d/review work too.`,
 export const init: Command = {
   name: "init",
   aliases: [],
-  summary: "print the ny shell function for your .zshrc or .bashrc",
+  summary: "print the line that loads ny, for your .zshrc or .bashrc",
   help: `ny init
 
-Prints the ny shell function. Add this line to ~/.zshrc (Mac) or ~/.bashrc
-(Git Bash):
-  eval "$(codenny init)"
-ny runs codenny, and lets commands like ny project --cd move your terminal.`,
+Prints the line that loads ny. Add it to ~/.zshrc (macOS) or ~/.bashrc (Git Bash).
+The first time, before ny exists, from the codenny folder:
+  node dist/cli.js init >> ~/.bashrc
+ny is a shell function that finds codenny by that path, so it doesn't need
+anything on your PATH except node, and it can move your terminal.`,
   run() {
-    process.stdout.write(shellFunction);
+    console.log(loadLine());
   },
 };

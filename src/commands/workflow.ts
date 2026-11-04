@@ -5,8 +5,8 @@ const cmd = (s: string) => `\x1b[36m${s}\x1b[0m`;
 const dim = (s: string) => `\x1b[2m${s}\x1b[0m`;
 
 const guide = `${bold("Starting the day")}
-  ${cmd("ny p")}            open the project you're working on in the IDE
-  ${cmd("ny p --cd")}       or only move this terminal into it
+  ${cmd("ny p")}            go to the project you're working on
+                  ${dim("in the list, ctrl-o also opens it in the IDE")}
   ${cmd("ny b")}            see where every branch stands, and switch
                   ${dim("pull 3 means the server has new commits: git pull")}
 

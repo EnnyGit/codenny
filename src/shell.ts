@@ -1,6 +1,8 @@
 // A program can't change its parent shell's folder, so the ny shell function
-// hands codenny a file to write a folder to, and cds there afterwards.
+// (ny.sh) hands codenny a file to write a folder to, and cds there afterwards.
 import { writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const cdFileVar = "CODENNY_CD_FILE";
 
@@ -13,14 +15,8 @@ export function cdAfterExit(dir: string): boolean {
   return true;
 }
 
-// Works in zsh and in bash (Git Bash on Windows).
-export const shellFunction = `ny() {
-  local cd_file code
-  cd_file=$(mktemp) || return
-  ${cdFileVar}="$cd_file" codenny "$@"
-  code=$?
-  [ -s "$cd_file" ] && cd "$(cat "$cd_file")"
-  rm -f "$cd_file"
-  return $code
+// The line for ~/.zshrc or ~/.bashrc that loads the ny function.
+export function loadLine(): string {
+  const file = join(dirname(fileURLToPath(import.meta.url)), "..", "ny.sh");
+  return `source "${file.replaceAll("\\", "/")}"`;
 }
-`;

@@ -7,7 +7,7 @@ Works on macOS (zsh) and Windows (Git Bash).
 ny               list all commands and scripts
 ny branch   (b)  switch branch, and see where each one stands
 ny review   (r)  review a pull request in its own folder and IDE window
-ny project  (p)  open one of your projects in the IDE
+ny project  (p)  go to one of your projects, and open it in the IDE if you want
 ny clean    (c)  delete local branches that are merged and gone from the server
 ny workflow (w)  how the commands fit into a normal day
 ny <command> --help
@@ -24,13 +24,12 @@ git clone https://github.com/EnnyGit/codenny.git
 cd codenny
 npm install
 npm run build
-npm link
 ```
 
-Add this to `~/.zshrc` (macOS) or `~/.bashrc` (Git Bash), then open a new terminal:
+Add `ny` to your shell, then open a new terminal. On macOS use `~/.zshrc`:
 
 ```bash
-eval "$(codenny init)"
+node dist/cli.js init >> ~/.bashrc
 ```
 
 Update with `git pull && npm install && npm run build`.
