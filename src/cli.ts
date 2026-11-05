@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { banner } from "./banner.js";
 import { back } from "./commands/back.js";
 import { branch } from "./commands/branch.js";
 import { clean } from "./commands/clean.js";
@@ -19,6 +20,8 @@ function printHelp(config: Config): void {
   const scripts = [...findScripts(config.scriptsDir).values()];
   const width = Math.max(...commands.map((c) => label(c).length), ...scripts.map((s) => s.name.length));
 
+  // Only for people: scripts that read this output never see the banner.
+  if (process.stdout.isTTY) console.log(`${banner(!process.env.NO_COLOR)}\n`);
   console.log("Usage: ny <command> [args]   ny <command> --help for more\n");
   console.log("Commands:");
   for (const c of commands) console.log(`  ${label(c).padEnd(width)}  ${c.summary}`);
