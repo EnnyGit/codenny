@@ -5,10 +5,13 @@ import type { Command } from "../command.js";
 import { openInIde } from "../ide.js";
 import { originHost, pickPullRequest, pullRequestCommit } from "../pullRequests.js";
 import {
+  beingRemoved,
   clearOpenReview,
   commonDir,
+  finishRemoving,
   inFolder,
   projectFolder,
+  markRemoving,
   readOpenReview,
   reviewFolder,
   samePath,
@@ -61,11 +64,20 @@ ny branch doesn't work there, because the folder stays on the pull request.
   --done      remove the review folder of the project you're in, asking first
               if you edited files there. If you're in it, you go to your own
               project. Your own folder, branches, other worktrees and other
-              projects' review folders stay as they are.
+              projects' review folders stay as they are. On Windows a folder
+              that's still open in the IDE can't be deleted; the next
+              ny review deletes what's left.
               Rarely needed: the next review reuses the folder anyway.`,
   async run(args, config) {
     const common = commonDir();
     const dir = reviewFolder(config, common);
+    // What an earlier --done couldn't delete yet.
+    if (beingRemoved(common) === dir && !finishRemoving(common, dir)) {
+      throw new Fail(
+        `${dir} is left over from ny review --done, and something still has it open:\n` +
+          `probably its IDE window, or a terminal in it. Close those and try again.`,
+      );
+    }
     if (existsSync(dir)) checkIsReviewFolder(dir, common);
 
     if (args[0] === "--done") {
@@ -73,11 +85,22 @@ ny branch doesn't work there, because the folder stays on the pull request.
       if (!(await okToDiscard(dir))) return;
       const wasInside = inFolder(dir);
       process.chdir(projectFolder(common));
-      gitLoud(["worktree", "remove", "--force", dir]);
+      markRemoving(common, dir);
       gitOk(["update-ref", "-d", reviewRef]);
       clearOpenReview(common);
       gitOk(["branch", "--delete", "--force", "review-base"]); // from older versions
-      console.log(`Removed ${dir}`);
+      // On Windows git can't delete a folder that's open somewhere: it forgets
+      // the worktree and leaves the folder, which finishRemoving then deletes.
+      gitOk(["worktree", "remove", "--force", dir]);
+      gitOk(["worktree", "prune"]);
+      if (finishRemoving(common, dir)) {
+        console.log(`Removed ${dir}`);
+      } else {
+        console.log(
+          `Removed the review. Windows keeps the folder while something has it open (its IDE\n` +
+            `window, or a terminal in it); the next ny review deletes what's left.`,
+        );
+      }
       if (wasInside) cdAfterExit(projectFolder(common));
       return;
     }
@@ -188,7 +211,8 @@ function checkIsReviewFolder(dir: string, common: string): void {
   if (!ok) {
     throw new Fail(
       `${dir} already exists but isn't this project's review folder, so ny review leaves it alone.\n` +
-        `Move it, or set another "reviewDir" in ny config.`,
+        `If it's left over from an older ny review --done, close any IDE window on it and delete it.\n` +
+        `Otherwise move it, or set another "reviewDir" in ny config.`,
     );
   }
 }
